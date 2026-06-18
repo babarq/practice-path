@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scratch Path — Golf Practice Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700;900&display=swap');
+
+  :root {
+    --bg: #0e0f0e;
+    --surface: #161917;
+    --card: #1c1f1d;
+    --border: #2a2e2b;
+    --green: #4ade80;
+    --green-dim: #166534;
+    --red: #f87171;
+    --red-dim: #7f1d1d;
+    --amber: #fbbf24;
+    --text: #e8ebe9;
+    --muted: #6b7268;
+    --accent: #4ade80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* NAV */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--green);
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo span { color: var(--muted); font-weight: 400; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .nav-tab.active {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .nav-tab:hover:not(.active) { color: var(--text); }
+
+  /* MAIN */
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* TYPOGRAPHY */
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* TODAY'S PLAN */
+  .day-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green);
+    margin-bottom: 20px;
+  }
+
+  .day-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .drill {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: var(--surface);
+  }
+
+  .drill-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .drill-name {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .drill-duration {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  .drill-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .drill-target {
+    font-size: 12px;
+    color: var(--amber);
+    font-weight: 500;
+  }
+
+  .drill-target::before { content: "▶ "; }
+
+  /* PRIORITY BADGE */
+  .priority {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .priority.critical { background: var(--red-dim); color: var(--red); }
+  .priority.major { background: #3d1f00; color: var(--amber); }
+  .priority.maintenance { background: var(--green-dim); color: var(--green); }
+
+  /* PHASE INDICATOR */
+  .phase-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .phase-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .phase-info { flex: 1; }
+
+  .phase-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+
+  .phase-name { font-weight: 600; font-size: 15px; }
+
+  .phase-progress {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .phase-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* LOG FORM */
+  .form-section { margin-bottom: 28px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .metric-card:hover { border-color: var(--muted); }
+  .metric-card.selected { border-color: var(--green); background: #0d1f13; }
+
+  .metric-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .metric-card-desc {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-group { flex: 1; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green);
+  }
+
+  input[type="number"] {
+    font-family: 'DM Mono', monospace;
+  }
+
+  select option { background: var(--card); }
+
+  textarea {
+    resize: vertical;
+    min-height: 72px;
+    line-height: 1.5;
+  }
+
+  .btn {
+    padding: 11px 24px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #0e0f0e;
+  }
+
+  .btn-primary:hover { background: #22c55e; }
+
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+  /* STAT SLIDER */
+  .slider-wrap {
+    margin-bottom: 6px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--green);
+  }
+
+  .slider-unit {
+    font-size: 11px;
+    color: var(--muted);
+    align-self: flex-end;
+    padding-bottom: 3px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+
+  /* HISTORY / CHARTS */
+  .stat-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-box-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-box-val.good { color: var(--green); }
+  .stat-box-val.bad { color: var(--red); }
+  .stat-box-val.neutral { color: var(--amber); }
+
+  .stat-box-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .trend-arrow {
+    font-size: 10px;
+    margin-left: 3px;
+  }
+
+  /* CHART */
+  .chart-container {
+    position: relative;
+    height: 160px;
+    margin: 8px 0 16px;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* LOG ENTRIES */
+  .entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .entry:last-child { border-bottom: none; }
+
+  .entry-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 70px;
+  }
+
+  .entry-content { flex: 1; }
+
+  .entry-metric {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+
+  .entry-value {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .entry-note {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .entry-val-good { color: var(--green); }
+  .entry-val-bad { color: var(--red); }
+  .entry-val-mid { color: var(--amber); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .empty-desc { font-size: 13px; line-height: 1.5; }
+
+  /* HANDICAP TRACKER */
+  .hc-display {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .hc-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .hc-info { flex: 1; }
+  .hc-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .hc-target { font-size: 13px; color: var(--muted); }
+  .hc-target strong { color: var(--text); }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* FILTER TABS */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .filter-btn:hover:not(.active) { color: var(--text); border-color: var(--muted); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green);
+    color: #0e0f0e;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* MILESTONE */
+  .milestone-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .milestone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .milestone.done {
+    border-color: var(--green-dim);
+    background: #0d1f13;
+  }
+
+  .milestone-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .milestone.done .milestone-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0e0f0e;
+  }
+
+  .milestone-text { flex: 1; }
+  .milestone-date { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* SESSION TYPE SELECT */
+  .session-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .session-btn {
+    padding: 10px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .session-btn.active {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .session-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 16px; }
+    main { padding: 24px 16px 80px; }
+    .stat-overview { grid-template-columns: 1fr 1fr; }
+    .metric-grid { grid-template-columns: 1fr; }
+    .session-type-grid { grid-template-columns: repeat(3, 1fr); }
+    h1 { font-size: 22px; }
+    .hc-num { font-size: 42px; }
+    .nav-logo { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Scratch<span> Path</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('today')">Today</button>
+    <button class="nav-tab" onclick="showPage('log')">Log</button>
+    <button class="nav-tab" onclick="showPage('progress')">Progress</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ══════════════ TODAY PAGE ══════════════ -->
+  <div id="page-today" class="page active">
+    <div id="today-phase-bar" class="phase-bar"></div>
+
+    <div id="day-selector" style="margin-bottom:20px;">
+      <h2>Select Today's Session</h2>
+      <div class="session-type-grid">
+        <button class="session-btn active" id="btn-monday" onclick="selectDay('monday', this)">
+          <span class="session-icon">⛳</span>Monday Practice
+        </button>
+        <button class="session-btn" id="btn-wednesday" onclick="selectDay('wednesday', this)">
+          <span class="session-icon">🏌️</span>Wednesday Practice
+        </button>
+        <button class="session-btn" id="btn-round" onclick="selectDay('round', this)">
+          <span class="session-icon">🏆</span>Friday Round
+        </button>
+      </div>
+    </div>
+
+    <div id="plan-content"></div>
+
+    <div class="card" style="margin-top:24px;">
+      <div class="card-header">
+        <span class="card-title">📍 Milestones</span>
+      </div>
+      <div class="milestone-list" id="milestone-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ LOG PAGE ══════════════ -->
+  <div id="page-log" class="page">
+    <h1>Log a Session</h1>
+    <p class="subtitle">Track what you practiced and how it went.</p>
+
+    <div class="card">
+      <div class="form-section">
+        <span class="form-label">Session Type</span>
+        <div class="session-type-grid" style="margin-bottom:0;">
+          <button class="session-btn active" id="log-mon" onclick="selectLogType('monday', this)">
+            <span class="session-icon">⛳</span>Practice
+          </button>
+          <button class="session-btn" id="log-wed" onclick="selectLogType('wednesday', this)">
+            <span class="session-icon">🏌️</span>Practice
+          </button>
+          <button class="session-btn" id="log-rnd" onclick="selectLogType('round', this)">
+            <span class="session-icon">🏆</span>Round
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- WHAT TO LOG changes by type -->
+      <div id="log-metrics"></div>
+
+      <div class="form-section">
+        <span class="form-label">Date</span>
+        <input type="date" id="log-date">
+      </div>
+
+      <div class="form-section">
+        <span class="form-label">Notes (optional)</span>
+        <textarea id="log-notes" placeholder="What felt good? What was hard? Any observations..."></textarea>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%" onclick="saveEntry()">Save Session →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ PROGRESS PAGE ══════════════ -->
+  <div id="page-progress" class="page">
+    <h1>Your Progress</h1>
+    <p class="subtitle">Tracking your path from 5 to scratch.</p>
+
+    <div class="hc-display">
+      <div class="hc-num" id="current-hc">5.0</div>
+      <div class="hc-info">
+        <div class="hc-label">Current Handicap</div>
+        <div class="hc-target">Target: <strong>Scratch by Dec 2025</strong></div>
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="hc-progress-fill" style="width:0%"></div>
+          </div>
+          <div class="progress-label" id="hc-progress-label">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-overview" id="stat-overview"></div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('putting-short', this)">Short Putts</button>
+      <button class="filter-btn" onclick="setFilter('putting-mid', this)">Mid Putts</button>
+      <button class="filter-btn" onclick="setFilter('chipping', this)">Chipping</button>
+      <button class="filter-btn" onclick="setFilter('round', this)">Rounds</button>
+    </div>
+
+    <!-- Chart -->
+    <div class="card" id="chart-card" style="display:none;">
+      <div class="card-header">
+        <span class="card-title" id="chart-title">Trend</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="trend-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- Log list -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Session History</span>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const PHASES = [
+  { num: 1, name: "Short Putting Overhaul", months: "Jun–Jul", focus: "Fix the catastrophic inside-8ft losses" },
+  { num: 2, name: "Chipping Overhaul", months: "Aug–Sep", focus: "Distance control from 10–40 yards" },
+  { num: 3, name: "Iron Game + Yardages", months: "Oct–Nov", focus: "Correct underclubbing, replace 5i" },
+  { num: 4, name: "Full Game Refinement", months: "Nov–Dec", focus: "Driving shape, course management" },
+];
+
+const PLANS = {
+  monday: {
+    label: "Monday Practice",
+    duration: "45 min",
+    phase1: [
+      {
+        name: "Gate Drill",
+        duration: "15 min",
+        priority: "critical",
+        desc: "Place two tees just wider than your putter face, 18 inches ahead of the ball. Hit 50 putts from 3 feet. Zero tee contact = correct face angle. If you clip a tee, your face is open or closed at impact.",
+        target: "50 reps, aim for zero tee contacts"
+      },
+      {
+        name: "Circle Drill",
+        duration: "20 min",
+        priority: "critical",
+        desc: "8 balls in a circle at 4 feet around the hole. Must make ALL 8 consecutively before leaving. If you miss at ball 7, start over. This builds pressure tolerance and exposes face angle issues.",
+        target: "Complete the circle 2× before finishing"
+      },
+      {
+        name: "Lag Finish",
+        duration: "10 min",
+        priority: "maintenance",
+        desc: "5 putts from 30 feet. Goal is a 3-foot circle around the hole, not a make. End the session on a positive, stress-free note. Your lag is already +0.20 — maintain it.",
+        target: "All 5 within 3 feet of hole"
+      }
+    ],
+    phase2: [
+      {
+        name: "Landing Zone Drill",
+        duration: "20 min",
+        priority: "critical",
+        desc: "Place a tee or small towel 3-4 feet onto the green as a landing target. Hit 20 chips from 20-30 yards trying to land ON the target — not near the hole. You have a depth variance of ±7.4yd. Fix landing, not direction.",
+        target: "15/20 landing within 2 feet of target"
+      },
+      {
+        name: "30-40yd Focus",
+        duration: "15 min",
+        priority: "major",
+        desc: "Your worst chipping distance at -0.32 SG. 15 chips from the 30-40 yard range. Alternate between high and low trajectory to the same target. Builds feel for distance control across trajectories.",
+        target: "Average result within 8 feet of hole"
+      },
+      {
+        name: "Putting Maintenance",
+        duration: "10 min",
+        priority: "maintenance",
+        desc: "Quick gate drill — 20 putts from 3 feet. Don't lose the gains from Phase 1.",
+        target: "18/20 makes minimum"
+      }
+    ],
+    phase3: [
+      {
+        name: "6-iron Focus Block",
+        duration: "20 min",
+        priority: "critical",
+        desc: "Your 6i is -0.17 SG over 27 shots. Hit 20 balls at a specific target. After each shot, note if it was short (your dominant miss). Club up by default — if you think 6i, consider 5-hybrid.",
+        target: "Land 15/20 past the flag line, not short"
+      },
+      {
+        name: "Approach Window Drill",
+        duration: "15 min",
+        priority: "major",
+        desc: "Pick a target and place two alignment sticks 15 feet wide. From 150 yards, hit 15 shots. Your approach dispersion is ±10.7yd lateral — aim to get 12/15 between the sticks.",
+        target: "12/15 between sticks"
+      },
+      {
+        name: "Chipping Maintenance",
+        duration: "10 min",
+        priority: "maintenance",
+        desc: "Quick landing zone drill. 10 chips from 20-25 yards. Maintain the Phase 2 gains.",
+        target: "8/10 within 6 feet"
+      }
+    ]
+  },
+  wednesday: {
+    label: "Wednesday Practice",
+    duration: "45 min",
+    phase1: [
+      {
+        name: "Pressure Putting",
+        duration: "20 min",
+        priority: "critical",
+        desc: "10 balls, 5 feet out. You must make 8/10 before moving on. If you fail, move to 4 feet and do 10 more. This simulates round pressure. Track your score each session — you need to see the number move.",
+        target: "8/10 from 5 feet, then 8/10 from 6 feet"
+      },
+      {
+        name: "Distance Ladder",
+        duration: "15 min",
+        priority: "critical",
+        desc: "1 putt each from 3, 4, 5, 6, 7, and 8 feet. Track makes. Repeat 3 times. This gives you a consistent benchmark to measure improvement week over week. Your 5-8ft SG is -0.64 — the worst stat in your bag.",
+        target: "Track your score: aim to improve by 1 each week"
+      },
+      {
+        name: "Lag from Corners",
+        duration: "10 min",
+        priority: "maintenance",
+        desc: "Putt from 4 different corners of the practice green, 25-35 feet. 2 putts each = 8 total. Goal is leaving every putt inside a 3-foot circle. Your lag is your strength — protect it.",
+        target: "All within 3 feet"
+      }
+    ],
+    phase2: [
+      {
+        name: "Bump and Run Lab",
+        duration: "15 min",
+        priority: "critical",
+        desc: "Same hole, 3 different shots from 20 yards: putter from fringe, 7i bump-run, then 54° chip. 5 reps of each. Compare results. Your lateral control is good (±3.4yd) — learn which shot shape gives best depth control.",
+        target: "Find your highest-percentage shot for firm turf"
+      },
+      {
+        name: "5-8ft Putting",
+        duration: "20 min",
+        priority: "critical",
+        desc: "This range (-0.64 SG) costs you more than any other single range. 5 putts from each of 4 spots at 6 feet = 20 putts total. Use an alignment stick on the ground to verify your start line. Focus on accelerating through the ball.",
+        target: "Track % made — needs to reach 65%+"
+      },
+      {
+        name: "Fringe Putting",
+        duration: "10 min",
+        priority: "major",
+        desc: "From just off the green, practice putting the ball rather than chipping. Your chip dispersion depth is ±7.4yd — putter removes that variable entirely. Practice reading the fringe grain.",
+        target: "All 10 within 4 feet of hole"
+      }
+    ],
+    phase3: [
+      {
+        name: "7-iron Benchmark",
+        duration: "15 min",
+        priority: "major",
+        desc: "7i is -0.15 SG over 26 shots. Hit 15 balls with precise yardage tracking. After a launch monitor session you'll have your real carry number — use it. If you're short, you're underclubbing.",
+        target: "12/15 shots at or past target"
+      },
+      {
+        name: "Wedge Proximity",
+        duration: "15 min",
+        priority: "major",
+        desc: "Your 50° and 54° are -0.05 and -0.09. Good but not great for a near-scratch player. Hit 15 shots from 80-100 yards, tracking proximity to hole. These should average inside 20 feet.",
+        target: "Average proximity inside 20 feet"
+      },
+      {
+        name: "Short Putting Maintenance",
+        duration: "15 min",
+        priority: "maintenance",
+        desc: "Circle drill — 8 balls at 4 feet. Complete twice consecutively. Never stop doing this drill.",
+        target: "Two full circles without a miss"
+      }
+    ]
+  },
+  round: {
+    label: "Friday Round",
+    duration: "Full round",
+    phase1: [
+      {
+        name: "Pre-Round Warmup",
+        duration: "20 min before",
+        priority: "maintenance",
+        desc: "10 min: Gate drill from 3 feet — 20 putts. Get the face angle dialed in. 5 min: 3 lag putts from 30+ feet. 5 min: 5 chips from 20 yards to a flag.",
+        target: "Arrive confident, not warmed up to exhaustion"
+      },
+      {
+        name: "Round Focus: Short Putts",
+        duration: "All 18 holes",
+        priority: "critical",
+        desc: "EVERY putt inside 8 feet gets a full read and a full routine. No casual putts. Never leave a short putt short — be aggressive through the ball. If you miss, miss on the high side (amateur side is below the hole).",
+        target: "Zero 3-putts. Make 75% inside 5 feet."
+      },
+      {
+        name: "Course Management",
+        duration: "All 18 holes",
+        priority: "major",
+        desc: "Club up by one on every approach — your miss is short. Front Right pins = aim center-left. Back Left pins = aim center-right. Never aim at a tucked pin with a mid-iron. Your dispersion is too wide for that.",
+        target: "Hit 10+ greens. No approach to the short side of pin."
+      }
+    ],
+    phase2: [
+      {
+        name: "Pre-Round Warmup",
+        duration: "20 min before",
+        priority: "maintenance",
+        desc: "10 min: Quick chip from 3 spots, 20-25 yards. 5 min: Gate drill. 5 min: Lag putts. Trust your chipping — you've built it in Phase 2.",
+        target: "Feel the landing zone in your hands before you start"
+      },
+      {
+        name: "Around the Green",
+        duration: "All 18 holes",
+        priority: "critical",
+        desc: "Within 20 yards on firm turf: use the putter from fringe, or lowest-loft chip that gets it rolling fast. Don't float high chips unless you have to. Take the depth variance out of the equation.",
+        target: "Up and down 40%+ from within 30 yards"
+      },
+      {
+        name: "Approach Strategy",
+        duration: "All 18 holes",
+        priority: "major",
+        desc: "Same short game, same club-up rule on approaches. Aim center of green unless pin is in the center-back zone. Track every GIR and proximity to hole.",
+        target: "11+ GIR. Average proximity inside 30 feet."
+      }
+    ],
+    phase3: [
+      {
+        name: "Pre-Round Warmup",
+        duration: "20 min before",
+        priority: "maintenance",
+        desc: "Start with mid-irons (7i, 6i). Verify your club-up habit is ingrained. Then driver — commit to your shape. End with 10 min of putting: gate drill + 2 lag putts.",
+        target: "Lock in your swing shape and putting feel"
+      },
+      {
+        name: "Club Selection",
+        duration: "All 18 holes",
+        priority: "critical",
+        desc: "You now have real carry numbers from your launch monitor session. Trust them. 5i is gone — use hybrid instead. When between clubs, always go longer. Your miss is short.",
+        target: "Zero short misses on approach. 11+ GIR."
+      },
+      {
+        name: "Scoring Mode",
+        duration: "All 18 holes",
+        priority: "major",
+        desc: "You're in range of scratch. Protect bogeys on hard holes. Make pars on easy holes. Attack birdie looks only when you have a mid-iron approach to a center pin. Manage your game not your ego.",
+        target: "Shoot even par or better. Log final score."
+      }
+    ]
+  }
+};
+
+const METRICS = {
+  monday: [
+    { id: "gate-drill", label: "Gate Drill", desc: "Tee contacts (lower = better)", unit: "contacts", min: 0, max: 50, type: "range", invert: true },
+    { id: "circle-3ft", label: "3ft Circle Makes", desc: "Out of 8 balls", unit: "/8", min: 0, max: 8, type: "range" },
+    { id: "make-5ft", label: "5ft Make %", desc: "Pressure putting", unit: "%", min: 0, max: 100, type: "range" },
+  ],
+  wednesday: [
+    { id: "make-5ft", label: "5ft Make %", desc: "10 ball pressure drill", unit: "%", min: 0, max: 100, type: "range" },
+    { id: "make-6ft", label: "6ft Make %", desc: "Distance ladder", unit: "%", min: 0, max: 100, type: "range" },
+    { id: "chip-proximity", label: "Chip Proximity", desc: "Average distance from hole (yards)", unit: "yd avg", min: 0, max: 20, type: "range", invert: true },
+  ],
+  round: [
+    { id: "score", label: "Score", desc: "Gross score", unit: "strokes", min: 65, max: 100, type: "range" },
+    { id: "putts", label: "Total Putts", desc: "Putts for the round", unit: "putts", min: 20, max: 45, type: "range", invert: true },
+    { id: "gir", label: "GIR", desc: "Greens in regulation", unit: "/18", min: 0, max: 18, type: "range" },
+    { id: "3putt", label: "3-Putts", desc: "Number this round", unit: "holes", min: 0, max: 10, type: "range", invert: true },
+    { id: "make-5ft", label: "Short Putts Made", desc: "Inside 8 feet make %", unit: "%", min: 0, max: 100, type: "range" },
+  ]
+};
+
+const MILESTONES = [
+  { id: "m1", text: "Gate drill: zero tee contacts on 10 consecutive", date: "Jul 2025" },
+  { id: "m2", text: "5ft make rate: 75%+ in a practice session", date: "Jul 2025" },
+  { id: "m3", text: "Zero 3-putts in a round", date: "Aug 2025" },
+  { id: "m4", text: "Chipping SG positive in a round", date: "Sep 2025" },
+  { id: "m5", text: "Launch monitor session complete — real carries logged", date: "Oct 2025" },
+  { id: "m6", text: "Replace 5i with hybrid", date: "Oct 2025" },
+  { id: "m7", text: "Shoot under 74 in a round", date: "Nov 2025" },
+  { id: "m8", text: "Reach handicap 2.0", date: "Nov 2025" },
+  { id: "m9", text: "Shoot under 72 — scratch round", date: "Dec 2025" },
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+
+let state = {
+  currentDay: 'monday',
+  logType: 'monday',
+  filterType: 'all',
+  entries: [],
+  handicap: 5.0,
+  milestones: {},
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('scratchpath-v1');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('scratchpath-v1', JSON.stringify(state));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+
+function getCurrentPhase() {
+  const now = new Date();
+  const month = now.getMonth(); // 0-indexed
+  if (month <= 6) return 0; // Jun-Jul
+  if (month <= 8) return 1; // Aug-Sep
+  if (month <= 10) return 2; // Oct-Nov
+  return 3; // Dec
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function formatDate(d) {
+  const date = new Date(d);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ═══════════════════════════════════════════════
+// PAGE NAV
+// ═══════════════════════════════════════════════
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().trim() === name || 
+        (name === 'today' && t.textContent.toLowerCase().includes('today')) ||
+        (name === 'log' && t.textContent.toLowerCase().includes('log')) ||
+        (name === 'progress' && t.textContent.toLowerCase().includes('progress'))) {
+      t.classList.add('active');
+    }
+  });
+  if (name === 'progress') renderProgress();
+  if (name === 'today') renderToday();
+}
+
+// ═══════════════════════════════════════════════
+// TODAY PAGE
+// ═══════════════════════════════════════════════
+
+function selectDay(day, btn) {
+  state.currentDay = day;
+  document.querySelectorAll('.session-btn').forEach(b => {
+    if (b.id.startsWith('btn-')) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  renderPlan();
+}
+
+function renderToday() {
+  renderPhaseBar();
+  renderPlan();
+  renderMilestones();
+}
+
+function renderPhaseBar() {
+  const phaseIdx = getCurrentPhase();
+  const phase = PHASES[phaseIdx];
+  const now = new Date();
+  const progress = Math.min(100, Math.round((now.getDate() / 31) * 100));
+
+  document.getElementById('today-phase-bar').innerHTML = `
+    <div class="phase-num">${phase.num}</div>
+    <div class="phase-info">
+      <div class="phase-label">Current Phase · ${phase.months}</div>
+      <div class="phase-name">${phase.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">${phase.focus}</div>
+      <div class="phase-progress"><div class="phase-fill" style="width:${progress}%"></div></div>
+    </div>
+  `;
+}
+
+function renderPlan() {
+  const phaseIdx = getCurrentPhase();
+  const phaseKey = `phase${phaseIdx + 1}`;
+  const dayPlan = PLANS[state.currentDay];
+  const drills = dayPlan[phaseKey] || dayPlan.phase1;
+
+  const priorityLabels = { critical: 'Critical Priority', major: 'Major Priority', maintenance: 'Maintain' };
+
+  const badge = state.currentDay === 'round'
+    ? `<div class="day-badge"><span class="day-dot"></span>Round Day — Game Plan Active</div>`
+    : `<div class="day-badge"><span class="day-dot"></span>${dayPlan.label} · ${dayPlan.duration}</div>`;
+
+  const drillsHtml = drills.map(d => `
+    <div class="drill">
+      <div class="priority ${d.priority}">${priorityLabels[d.priority]}</div>
+      <div class="drill-header">
+        <div class="drill-name">${d.name}</div>
+        <div class="drill-duration">${d.duration}</div>
+      </div>
+      <div class="drill-desc">${d.desc}</div>
+      <div class="drill-target">${d.target}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('plan-content').innerHTML = badge + drillsHtml +
+    `<div style="text-align:center;margin-top:16px;">
+      <button class="btn btn-primary" onclick="showPage('log')">Log This Session →</button>
+    </div>`;
+}
+
+function renderMilestones() {
+  const html = MILESTONES.map(m => {
+    const done = state.milestones[m.id];
+    return `
+      <div class="milestone ${done ? 'done' : ''}" onclick="toggleMilestone('${m.id}')">
+        <div class="milestone-check">${done ? '✓' : ''}</div>
+        <div class="milestone-text">${m.text}</div>
+        <div class="milestone-date">${done ? '✓ Done' : m.date}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('milestone-list').innerHTML = html;
+}
+
+function toggleMilestone(id) {
+  state.milestones[id] = !state.milestones[id];
+  saveState();
+  renderMilestones();
+  if (state.milestones[id]) showToast('Milestone achieved! 🎯');
+}
+
+// ═══════════════════════════════════════════════
+// LOG PAGE
+// ═══════════════════════════════════════════════
+
+function selectLogType(type, btn) {
+  state.logType = type;
+  document.querySelectorAll('#page-log .session-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLogMetrics();
+}
+
+function renderLogMetrics() {
+  const metrics = METRICS[state.logType] || METRICS.monday;
+  let html = '';
+  metrics.forEach(m => {
+    const mid = 'metric-' + m.id;
+    html += `
+      <div class="form-section">
+        <span class="form-label">${m.label}</span>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${m.desc}</div>
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <span></span>
+            <div style="display:flex;align-items:baseline;gap:6px;">
+              <span class="slider-val" id="val-${m.id}">—</span>
+              <span class="slider-unit">${m.unit}</span>
+            </div>
+          </div>
+          <input type="range" id="${mid}" min="${m.min}" max="${m.max}"
+            value="${Math.round((m.min + m.max) / 2)}"
+            oninput="document.getElementById('val-${m.id}').textContent = this.value">
+        </div>
+      </div>
+    `;
+  });
+
+  // Handicap update for rounds
+  if (state.logType === 'round') {
+    html += `
+      <div class="form-section">
+        <span class="form-label">Update Handicap (optional)</span>
+        <input type="number" id="new-handicap" step="0.1" min="0" max="10" placeholder="e.g. 4.5">
+      </div>
+    `;
+  }
+
+  document.getElementById('log-metrics').innerHTML = html;
+
+  // Set initial display values
+  metrics.forEach(m => {
+    const el = document.getElementById('metric-' + m.id);
+    if (el) document.getElementById('val-' + m.id).textContent = el.value;
+  });
+}
+
+function saveEntry() {
+  const metrics = METRICS[state.logType] || METRICS.monday;
+  const values = {};
+  metrics.forEach(m => {
+    const el = document.getElementById('metric-' + m.id);
+    if (el) values[m.id] = parseFloat(el.value);
+  });
+
+  const entry = {
+    id: Date.now(),
+    type: state.logType,
+    date: document.getElementById('log-date').value || today(),
+    values,
+    notes: document.getElementById('log-notes').value,
+  };
+
+  // Handicap update
+  if (state.logType === 'round') {
+    const hcInput = document.getElementById('new-handicap');
+    if (hcInput && hcInput.value) {
+      state.handicap = parseFloat(hcInput.value);
+    }
+  }
+
+  state.entries.unshift(entry);
+  saveState();
+  showToast('Session logged ✓');
+
+  // Reset form
+  renderLogMetrics();
+  document.getElementById('log-notes').value = '';
+}
+
+// ═══════════════════════════════════════════════
+// PROGRESS PAGE
+// ═══════════════════════════════════════════════
+
+function setFilter(type, btn) {
+  state.filterType = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProgress();
+}
+
+function renderProgress() {
+  renderHcDisplay();
+  renderStatOverview();
+  renderChart();
+  renderHistory();
+}
+
+function renderHcDisplay() {
+  const hc = state.handicap;
+  const progress = Math.round(((5.0 - hc) / 5.0) * 100);
+  document.getElementById('current-hc').textContent = hc.toFixed(1);
+  document.getElementById('hc-progress-fill').style.width = Math.max(0, progress) + '%';
+  document.getElementById('hc-progress-label').textContent = Math.max(0, progress) + '%';
+}
+
+function renderStatOverview() {
+  const roundEntries = state.entries.filter(e => e.type === 'round');
+  const practiceEntries = state.entries.filter(e => e.type !== 'round');
+
+  // Latest 5ft make %
+  const putts5 = state.entries.filter(e => e.values && e.values['make-5ft'] !== undefined);
+  const latest5ft = putts5.length > 0 ? putts5[0].values['make-5ft'] : null;
+  const baseline5ft = 33;
+
+  // Latest score
+  const latestScore = roundEntries.length > 0 ? roundEntries[0].values.score : null;
+
+  // Sessions logged
+  const totalSessions = state.entries.length;
+
+  const stat = (val, label, cls, suffix = '') => `
+    <div class="stat-box">
+      <div class="stat-box-val ${cls}">${val !== null ? val + suffix : '—'}</div>
+      <div class="stat-box-label">${label}</div>
+    </div>
+  `;
+
+  let ft5class = 'neutral';
+  if (latest5ft !== null) ft5class = latest5ft >= 75 ? 'good' : latest5ft >= 50 ? 'neutral' : 'bad';
+
+  let scoreClass = 'neutral';
+  if (latestScore !== null) scoreClass = latestScore <= 72 ? 'good' : latestScore <= 76 ? 'neutral' : 'bad';
+
+  document.getElementById('stat-overview').innerHTML =
+    stat(latest5ft, '5ft Make %', ft5class, '%') +
+    stat(latestScore, 'Last Score', scoreClass) +
+    stat(totalSessions, 'Sessions Logged', 'neutral');
+}
+
+function renderChart() {
+  const f = state.filterType;
+  let data = [];
+  let label = '';
+
+  const filtered = f === 'all'
+    ? state.entries
+    : f === 'round'
+    ? state.entries.filter(e => e.type === 'round')
+    : state.entries.filter(e => e.type !== 'round');
+
+  if (f === 'putting-short' || f === 'all') {
+    data = filtered.filter(e => e.values && e.values['make-5ft'] !== undefined)
+      .map(e => ({ date: e.date, val: e.values['make-5ft'] })).reverse();
+    label = '5ft Make %';
+  } else if (f === 'putting-mid') {
+    data = filtered.filter(e => e.values && e.values['make-6ft'] !== undefined)
+      .map(e => ({ date: e.date, val: e.values['make-6ft'] })).reverse();
+    label = '6ft Make %';
+  } else if (f === 'chipping') {
+    data = filtered.filter(e => e.values && e.values['chip-proximity'] !== undefined)
+      .map(e => ({ date: e.date, val: e.values['chip-proximity'] })).reverse();
+    label = 'Chip Proximity (yd)';
+  } else if (f === 'round') {
+    data = filtered.filter(e => e.values && e.values['score'] !== undefined)
+      .map(e => ({ date: e.date, val: e.values['score'] })).reverse();
+    label = 'Score';
+  }
+
+  const chartCard = document.getElementById('chart-card');
+  if (data.length < 2) {
+    chartCard.style.display = 'none';
+    return;
+  }
+
+  chartCard.style.display = 'block';
+  document.getElementById('chart-title').textContent = label + ' — Trend';
+
+  const canvas = document.getElementById('trend-chart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 700;
+  const H = 140;
+  canvas.width = W;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+
+  const vals = data.map(d => d.val);
+  const min = Math.min(...vals) * 0.9;
+  const max = Math.max(...vals) * 1.1;
+  const range = max - min || 1;
+
+  const pad = { l: 10, r: 10, t: 10, b: 20 };
+  const pts = data.map((d, i) => ({
+    x: pad.l + (i / (data.length - 1)) * (W - pad.l - pad.r),
+    y: H - pad.b - ((d.val - min) / range) * (H - pad.t - pad.b)
+  }));
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(74,222,128,0.25)');
+  grad.addColorStop(1, 'rgba(74,222,128,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, H - pad.b);
+  ctx.lineTo(pts[0].x, H - pad.b);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Dots
+  pts.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#4ade80';
+    ctx.fill();
+    // Label
+    ctx.fillStyle = '#6b7268';
+    ctx.font = '10px DM Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(formatDate(data[i].date), p.x, H - 2);
+  });
+
+  // Value labels
+  ctx.fillStyle = '#e8ebe9';
+  ctx.font = '11px DM Mono, monospace';
+  pts.forEach((p, i) => {
+    ctx.textAlign = 'center';
+    ctx.fillText(vals[i], p.x, p.y - 8);
+  });
+}
+
+function renderHistory() {
+  const f = state.filterType;
+  let entries = state.entries;
+
+  if (f === 'round') entries = entries.filter(e => e.type === 'round');
+  else if (f === 'putting-short' || f === 'putting-mid') entries = entries.filter(e => e.type !== 'round');
+  else if (f === 'chipping') entries = entries.filter(e => e.type !== 'round');
+
+  if (entries.length === 0) {
+    document.getElementById('history-list').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No sessions logged yet</div>
+        <div class="empty-desc">Head to the Log tab after each session.<br>Your history will appear here.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const typeLabels = { monday: 'Monday Practice', wednesday: 'Wednesday Practice', round: 'Round' };
+  const metricLabels = {
+    'gate-drill': 'Gate contacts',
+    'circle-3ft': '3ft circle makes',
+    'make-5ft': '5ft make %',
+    'make-6ft': '6ft make %',
+    'chip-proximity': 'Chip proximity',
+    'score': 'Score',
+    'putts': 'Putts',
+    'gir': 'GIR',
+    '3putt': '3-Putts',
+  };
+
+  const html = entries.map(e => {
+    const metrics = METRICS[e.type] || [];
+    const statsHtml = metrics.map(m => {
+      if (e.values[m.id] === undefined) return '';
+      const val = e.values[m.id];
+      let cls = 'entry-val-mid';
+      if (m.id === 'make-5ft' || m.id === 'make-6ft') cls = val >= 75 ? 'entry-val-good' : val >= 50 ? 'entry-val-mid' : 'entry-val-bad';
+      if (m.id === 'score') cls = val <= 72 ? 'entry-val-good' : val <= 76 ? 'entry-val-mid' : 'entry-val-bad';
+      if (m.id === 'gir') cls = val >= 12 ? 'entry-val-good' : val >= 9 ? 'entry-val-mid' : 'entry-val-bad';
+      if (m.id === '3putt') cls = val === 0 ? 'entry-val-good' : val <= 2 ? 'entry-val-mid' : 'entry-val-bad';
+      if (m.id === 'gate-drill') cls = val === 0 ? 'entry-val-good' : val <= 5 ? 'entry-val-mid' : 'entry-val-bad';
+      return `<span style="font-size:13px;margin-right:14px;"><span class="${cls}" style="font-weight:600;">${val}${m.unit.replace('/8','').replace('%','').includes('yd') ? '' : ''}</span> <span style="color:var(--muted);font-size:11px;">${m.unit}</span> <span style="color:var(--muted);font-size:11px;">${metricLabels[m.id] || m.id}</span></span>`;
+    }).join('');
+
+    return `
+      <div class="entry">
+        <div class="entry-date">${formatDate(e.date)}</div>
+        <div class="entry-content">
+          <div class="entry-metric">${typeLabels[e.type] || e.type}</div>
+          <div style="margin:4px 0 6px;flex-wrap:wrap;">${statsHtml}</div>
+          ${e.notes ? `<div class="entry-note">"${e.notes}"</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('history-list').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+loadState();
+
+// Set today's date in log form
+document.getElementById('log-date').value = today();
+
+// Detect today's day and pre-select
+const dow = new Date().getDay();
+if (dow === 1) selectDay('monday', document.getElementById('btn-monday'));
+else if (dow === 3) selectDay('wednesday', document.getElementById('btn-wednesday'));
+else if (dow === 5) selectDay('round', document.getElementById('btn-round'));
+
+renderToday();
+renderLogMetrics();
+
+</script>
+</body>
+</html>
